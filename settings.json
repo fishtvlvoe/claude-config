@@ -1,0 +1,753 @@
+{
+  "env": {
+    "CLAUDE_CODE_ATTRIBUTION_HEADER": "0",
+    "ENABLE_LSP_TOOL": "1",
+    "ENABLE_TOOL_SEARCH": "false",
+    "CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING": "1",
+    "MAX_THINKING_TOKENS": "128000",
+    "DISABLE_AUTOUPDATER": "1"
+  },
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:docs.bracketspace.com)",
+      "WebFetch(domain:docs.yaycommerce.com)",
+      "WebFetch(domain:law.moj.gov.tw)",
+      "WebFetch(domain:www.fintechspace.com.tw)",
+      "Read(//Users/fishtv/.claude/get-shit-done/templates/**)",
+      "Bash(claude --version)",
+      "Bash(/Users/fishtv/.claude/scripts/cursor-agent-handoff.sh:*)",
+      "Read(//Users/fishtv/.claude/**)",
+      "WebFetch(domain:www.johntool.com)",
+      "WebFetch(domain:marketplace.visualstudio.com)",
+      "WebFetch(domain:dredyson.com)",
+      "WebFetch(domain:resend.com)",
+      "Read(//Users/fishtv/**)",
+      "Edit(/Users/fishtv/.claude/skills/**)",
+      "Write(/Users/fishtv/.claude/skills/**)",
+      "Edit(/Users/fishtv/Development/**)",
+      "Write(/Users/fishtv/Development/**)",
+      "Bash(cd ~/.claude/skills:*)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "mcp__pencil"
+    ],
+    "additionalDirectories": [
+      "/Users/fishtv/.claude",
+      "/Users/fishtv/.claude/skills",
+      "/Users/fishtv/Development",
+      "/Users/fishtv/Development/0-知識庫"
+    ]
+  },
+  "disabledMcpjsonServers": [
+    "claudeai-proxy",
+    "linear-server",
+    "mcp-image"
+  ],
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node /Users/fishtv/.claude/scripts/hooks/session-start.js"
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$(date +%d)\" = \"01\" ]; then echo '[安全提醒] 每月安全掃描日！執行 /am-i-hacked 進行 10 層安全掃描'; fi; exit 0"
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/fishtv/.claude/scripts/quick-health-check.sh"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash /Users/fishtv/.claude/scripts/maintenance/skills-maintenance.sh"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/opt/homebrew/bin/node\" \"/Users/fishtv/.claude/hooks/gsd-check-update.js\""
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"/Users/fishtv/.claude/hooks/gsd-session-state.sh\""
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$SUPERSET_HOME_DIR\" ] && [ -x \"$SUPERSET_HOME_DIR/hooks/notify.sh\" ] && SUPERSET_AGENT_ID=claude \"$SUPERSET_HOME_DIR/hooks/notify.sh\" || true"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/fishtv/.claude/hooks/pre-rtk-expand.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/fishtv/.claude/hooks/rtk-rewrite.sh"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash /Users/fishtv/.claude/hooks/read-guard.sh",
+            "timeout": 3
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/opt/homebrew/bin/node\" \"/Users/fishtv/.claude/hooks/gsd-prompt-guard.js\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/opt/homebrew/bin/node\" \"/Users/fishtv/.claude/hooks/gsd-read-guard.js\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/opt/homebrew/bin/node\" \"/Users/fishtv/.claude/hooks/gsd-workflow-guard.js\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"/Users/fishtv/.claude/hooks/gsd-validate-commit.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node /Users/fishtv/.claude/scripts/hooks/session-end.js"
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pkill -f 'claude.*--disallowedTools' 2>/dev/null; exit 0"
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash /Users/fishtv/.claude/scripts/hooks/memory-github-sync.sh"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$SUPERSET_HOME_DIR\" ] && [ -x \"$SUPERSET_HOME_DIR/hooks/notify.sh\" ] && SUPERSET_AGENT_ID=claude \"$SUPERSET_HOME_DIR/hooks/notify.sh\" || true"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$SUPERSET_HOME_DIR\" ] && [ -x \"$SUPERSET_HOME_DIR/hooks/notify.sh\" ] && SUPERSET_AGENT_ID=claude \"$SUPERSET_HOME_DIR/hooks/notify.sh\" || true"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node /Users/fishtv/.claude/scripts/hooks/pre-compact.js"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/fishtv/.claude/hooks/spectra-compress.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(cat); cmd=$(echo \"$input\" | jq -r '.tool_input.command // \"\"'); echo \"$cmd\" | grep -qE '(phpunit|jest|composer test|npm test|yarn test|pnpm test)' && echo \"$input\" | jq -r '.tool_response.stdout // \"\"' | grep -E '(FAIL|FAILED|Error|✗|AssertionError|Fatal)' | while read -r line; do echo \"[$(date '+%Y-%m-%d %H:%M:%S')] $cmd | $line\" >> ~/.claude/test-failures.log; done || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/opt/homebrew/bin/node\" \"/Users/fishtv/.claude/hooks/gsd-context-monitor.js\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/opt/homebrew/bin/node\" \"/Users/fishtv/.claude/hooks/gsd-read-injection-scanner.js\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"/Users/fishtv/.claude/hooks/gsd-phase-boundary.sh\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$SUPERSET_HOME_DIR\" ] && [ -x \"$SUPERSET_HOME_DIR/hooks/notify.sh\" ] && SUPERSET_AGENT_ID=claude \"$SUPERSET_HOME_DIR/hooks/notify.sh\" || true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node /Users/fishtv/Development/claude-config/scripts/hooks/debug-evidence-guard.js stop"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "CLAUDE_CONFIG_DIR=\"$HOME/Development/claude-config\"; LESSONS_SRC=\"$HOME/.claude/lessons.md\"; if [ -d \"$CLAUDE_CONFIG_DIR\" ] && [ -f \"$LESSONS_SRC\" ]; then cp \"$LESSONS_SRC\" \"$CLAUDE_CONFIG_DIR/lessons.md\" && cd \"$CLAUDE_CONFIG_DIR\" && git add lessons.md && if ! git diff --cached --quiet; then git commit -m \"auto: sync lessons.md $(date +%Y-%m-%d)\" && git push origin main 2>/dev/null; fi; fi || true"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$SUPERSET_HOME_DIR\" ] && [ -x \"$SUPERSET_HOME_DIR/hooks/notify.sh\" ] && SUPERSET_AGENT_ID=claude \"$SUPERSET_HOME_DIR/hooks/notify.sh\" || true"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node /Users/fishtv/Development/claude-config/scripts/hooks/debug-evidence-guard.js post-tool-use-failure"
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$SUPERSET_HOME_DIR\" ] && [ -x \"$SUPERSET_HOME_DIR/hooks/notify.sh\" ] && SUPERSET_AGENT_ID=claude \"$SUPERSET_HOME_DIR/hooks/notify.sh\" || true"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$SUPERSET_HOME_DIR\" ] && [ -x \"$SUPERSET_HOME_DIR/hooks/notify.sh\" ] && SUPERSET_AGENT_ID=claude \"$SUPERSET_HOME_DIR/hooks/notify.sh\" || true"
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "bash /Users/fishtv/Development/statusline.sh"
+  },
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": false,
+    "code-review@claude-plugins-official": false,
+    "superpowers@claude-plugins-official": false,
+    "superpowers-chrome@superpowers-marketplace": false,
+    "playwright@claude-plugins-official": false,
+    "obsidian@obsidian-skills": false,
+    "claude-mem@thedotmack": false,
+    "superpowers@superpowers-marketplace": false,
+    "apify-ultimate-scraper@apify-agent-skills": false,
+    "apify-actor-commands@apify-agent-skills": false,
+    "claude-hud@claude-hud": false,
+    "pyright-lsp@claude-plugins-official": false,
+    "typescript-lsp@claude-plugins-official": false,
+    "gopls-lsp@claude-plugins-official": false,
+    "php-lsp@claude-plugins-official": false,
+    "telegram@claude-plugins-official": false,
+    "code-review-graph@code-review-graph": false,
+    "claude-mermaid@claude-mermaid": false,
+    "codex@openai-codex": false,
+    "vercel@claude-plugins-official": false,
+    "skill-creator@claude-plugins-official": false,
+    "cli-anything@cli-anything": false,
+    "vercel-plugin@vercel": false,
+    "line@claude-line-channel": false,
+    "octo@nyldn-plugins": false,
+    "zeabur@zeabur": false
+  },
+  "extraKnownMarketplaces": {
+    "superpowers-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "obra/superpowers-marketplace"
+      }
+    },
+    "apify-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "apify/agent-skills"
+      }
+    },
+    "claude-hud": {
+      "source": {
+        "source": "github",
+        "repo": "jarrodwatts/claude-hud"
+      }
+    },
+    "code-review-graph": {
+      "source": {
+        "source": "github",
+        "repo": "tirth8205/code-review-graph"
+      }
+    },
+    "claude-mermaid": {
+      "source": {
+        "source": "github",
+        "repo": "veelenga/claude-mermaid"
+      }
+    },
+    "openai-codex": {
+      "source": {
+        "source": "github",
+        "repo": "openai/codex-plugin-cc"
+      }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "cli-anything": {
+      "source": {
+        "source": "github",
+        "repo": "HKUDS/CLI-Anything"
+      }
+    },
+    "claude-line-channel": {
+      "source": {
+        "source": "github",
+        "repo": "NYCU-Chung/claude-line-channel"
+      }
+    },
+    "nyldn-plugins": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/nyldn/claude-octopus.git"
+      }
+    },
+    "zeabur": {
+      "source": {
+        "source": "github",
+        "repo": "zeabur/agent-skills"
+      }
+    }
+  },
+  "language": "zh-TW",
+  "alwaysThinkingEnabled": false,
+  "effortLevel": "xhigh",
+  "autoMemoryEnabled": false,
+  "autoDreamEnabled": false,
+  "skipDangerousModePermissionPrompt": true,
+  "remoteControlAtStartup": true,
+  "voiceEnabled": false,
+  "disablePromptCaching": false,
+  "mcpServers": {
+    "kimi-code": {
+      "command": "/opt/homebrew/bin/kimi-mcp-server"
+    }
+  },
+  "skills": {
+    "article-architect": {
+      "disable-model-invocation": true
+    },
+    "cinematic-design": {
+      "disable-model-invocation": true
+    },
+    "design-style": {
+      "disable-model-invocation": true
+    },
+    "dp": {
+      "disable-model-invocation": true
+    },
+    "huashu-design": {
+      "disable-model-invocation": true
+    },
+    "kim-perspective": {
+      "disable-model-invocation": true
+    },
+    "learned": {
+      "disable-model-invocation": true
+    },
+    "minimalist-review": {
+      "disable-model-invocation": true
+    },
+    "mvp": {
+      "disable-model-invocation": true
+    },
+    "pricing": {
+      "disable-model-invocation": true
+    },
+    "processize": {
+      "disable-model-invocation": true
+    },
+    "spectra-analyze": {
+      "disable-model-invocation": true
+    },
+    "spectra-audit": {
+      "disable-model-invocation": true
+    },
+    "spectra-drift": {
+      "disable-model-invocation": true
+    },
+    "spectra-debug": {
+      "disable-model-invocation": true
+    },
+    "tdd": {
+      "disable-model-invocation": true
+    },
+    "ui-ux-pro-max": {
+      "disable-model-invocation": true
+    },
+    "validate-idea": {
+      "disable-model-invocation": true
+    },
+    "init": {
+      "disable-model-invocation": true
+    },
+    "review": {
+      "disable-model-invocation": true
+    },
+    "security-review": {
+      "disable-model-invocation": true
+    },
+    "simplify": {
+      "disable-model-invocation": true
+    },
+    "fewer-permission-prompts": {
+      "disable-model-invocation": true
+    },
+    "keybindings-help": {
+      "disable-model-invocation": true
+    },
+    "claude-mem:do": {
+      "disable-model-invocation": true
+    },
+    "claude-mem:make-plan": {
+      "disable-model-invocation": true
+    },
+    "spectra:debug": {
+      "disable-model-invocation": true
+    },
+    "spectra:archive": {
+      "disable-model-invocation": true
+    },
+    "spectra:apply": {
+      "disable-model-invocation": true
+    },
+    "spectra:discuss": {
+      "disable-model-invocation": true
+    },
+    "spectra:audit": {
+      "disable-model-invocation": true
+    },
+    "spectra:ingest": {
+      "disable-model-invocation": true
+    },
+    "spectra:commit": {
+      "disable-model-invocation": true
+    },
+    "spectra:drift": {
+      "disable-model-invocation": true
+    },
+    "spectra:propose": {
+      "disable-model-invocation": true
+    },
+    "spectra:ask": {
+      "disable-model-invocation": true
+    },
+    "playwright-cli": {
+      "disable-model-invocation": true
+    },
+    "對焦": {
+      "disable-model-invocation": true
+    },
+    "spectra-discuss": {
+      "disable-model-invocation": true
+    },
+    "deploy": {
+      "disable-model-invocation": true
+    },
+    "claude-api": {
+      "disable-model-invocation": true
+    },
+    "分配": {
+      "disable-model-invocation": true
+    },
+    "new-project": {
+      "disable-model-invocation": true
+    },
+    "spectra-archive": {
+      "disable-model-invocation": true
+    },
+    "debug-buygo": {
+      "disable-model-invocation": true
+    },
+    "spectra-propose": {
+      "disable-model-invocation": true
+    },
+    "spectra-ask": {
+      "disable-model-invocation": true
+    },
+    ".system": {
+      "disable-model-invocation": true
+    },
+    "spectra-ingest": {
+      "disable-model-invocation": true
+    },
+    "browse": {
+      "disable-model-invocation": true
+    },
+    "graphify": {
+      "disable-model-invocation": true
+    },
+    "spectra-verify": {
+      "disable-model-invocation": true
+    },
+    "token-report": {
+      "disable-model-invocation": true
+    },
+    "spectra-apply": {
+      "disable-model-invocation": true
+    },
+    "spectra-commit": {
+      "disable-model-invocation": true
+    },
+    "fish-embrace": {
+      "disable-model-invocation": true
+    },
+    "gsd-undo": {
+      "disable-model-invocation": true
+    },
+    "gsd-profile-user": {
+      "disable-model-invocation": true
+    },
+    "gsd-autonomous": {
+      "disable-model-invocation": true
+    },
+    "gsd-quick": {
+      "disable-model-invocation": true
+    },
+    "gsd-complete-milestone": {
+      "disable-model-invocation": true
+    },
+    "ig-carousel-generator": {
+      "disable-model-invocation": true
+    },
+    "setup-matt-pocock-skills": {
+      "disable-model-invocation": true
+    },
+    "zoom-out": {
+      "disable-model-invocation": true
+    },
+    "非工程師模式": {
+      "disable-model-invocation": true
+    },
+    "psd": {
+      "disable-model-invocation": true
+    },
+    "gsd-ai-integration-phase": {
+      "disable-model-invocation": true
+    },
+    "gsd-eval-review": {
+      "disable-model-invocation": true
+    },
+    "gsd-extract-learnings": {
+      "disable-model-invocation": true
+    },
+    "gsd-forensics": {
+      "disable-model-invocation": true
+    },
+    "gsd-graphify": {
+      "disable-model-invocation": true
+    },
+    "gsd-import": {
+      "disable-model-invocation": true
+    },
+    "gsd-inbox": {
+      "disable-model-invocation": true
+    },
+    "gsd-ingest-docs": {
+      "disable-model-invocation": true
+    },
+    "gsd-map-codebase": {
+      "disable-model-invocation": true
+    },
+    "gsd-milestone-summary": {
+      "disable-model-invocation": true
+    },
+    "gsd-plan-review-convergence": {
+      "disable-model-invocation": true
+    },
+    "gsd-review-backlog": {
+      "disable-model-invocation": true
+    },
+    "gsd-secure-phase": {
+      "disable-model-invocation": true
+    },
+    "gsd-sketch": {
+      "disable-model-invocation": true
+    },
+    "gsd-spike": {
+      "disable-model-invocation": true
+    },
+    "gsd-stats": {
+      "disable-model-invocation": true
+    },
+    "gsd-surface": {
+      "disable-model-invocation": true
+    },
+    "gsd-thread": {
+      "disable-model-invocation": true
+    },
+    "gsd-ultraplan-phase": {
+      "disable-model-invocation": true
+    },
+    "gsd-audit-fix": {
+      "disable-model-invocation": true
+    },
+    "gsd-audit-milestone": {
+      "disable-model-invocation": true
+    },
+    "gsd-audit-uat": {
+      "disable-model-invocation": true
+    },
+    "gsd-workstreams": {
+      "disable-model-invocation": true
+    },
+    "gsd-ns-context": {
+      "disable-model-invocation": true
+    },
+    "gsd-ns-ideate": {
+      "disable-model-invocation": true
+    },
+    "gsd-ns-manage": {
+      "disable-model-invocation": true
+    },
+    "gsd-ns-project": {
+      "disable-model-invocation": true
+    },
+    "gsd-ns-review": {
+      "disable-model-invocation": true
+    },
+    "gsd-ns-workflow": {
+      "disable-model-invocation": true
+    }
+  },
+  "model": "sonnet"
+}
