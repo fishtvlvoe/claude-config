@@ -37,3 +37,29 @@
 
 - 回頭查 recurring bug 時，不再只靠截圖或對話搜尋
 - 讓不同 repo 共用同一套 evidence-first 除錯習慣
+
+## AIRE 地址解析附加規則
+
+遇到 `地址 -> 地段/地號/建號 -> 正式 COP` 這類問題時，除了一般 request id / blocker 外，還必須補以下 evidence：
+
+1. 原始輸入地址
+2. Z10Web 候選
+3. R02 候選
+4. 最終採用的 `section / landNo / buildingNo`
+5. 正式 COP 回查門牌
+6. 衝突判定理由
+   - 例如：`唯一重疊建號`
+   - 或：`路名一致但 section/landNo 衝突`
+7. confidence 等級
+   - `high`
+   - `needs_selection`
+   - `low`
+
+### 判讀原則
+
+- 若 `R02 / Z10` 衝突，只因「唯一重疊建號」而自動縮成單筆，不能視為已驗證完成。
+- 若正式 COP 回查門牌與案件地址不一致，應回推為 resolver bug 或低信心候選誤升級，不能把責任丟給使用者先知道建號/地號。
+- 這類問題的 debug 記錄，必須能回答：
+  - 哪個來源先偏掉？
+  - 系統為什麼接受了那個候選？
+  - 若要阻止再次發生，應該在哪一層加 guard？
