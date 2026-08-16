@@ -13,7 +13,7 @@
 
 | # | 規則 | 觸發情境 |
 |---|------|---------|
-| L016 | 說「X 不能用」前必須先 `which X` 確認。已知可用：codex（Codex CLI）。已停用（2026-05-24）：copilot/gemini/cursor/kimi CLI | 工具可用性 |
+| L016 | 說「X 不能用」前必須先 `which X` 確認，不要用產品名猜指令名（2026-08-17 更新：Antigravity 的指令是 `agy` 不是 `antigravity`，猜錯過一次）。已知可用（2026-08-17 實測）：`codex`（Codex CLI）、`cursor-agent`（Cursor CLI）、`kimi`（Kimi CLI）、`agy`（Antigravity CLI，`--dangerously-skip-permissions` 略過權限提示，首次啟動要過一個「信任資料夾」互動選單，send 空字串+Enter 確認預設選項即可）。舊版「已停用 copilot/gemini/cursor/kimi」的說法已過期，別再引用。 | 工具可用性 |
 | L018 | 遇阻靜默試 B/C/D，全部失敗才回報，禁止中途打斷用戶 | 工具失敗 |
 | L020 | 不確定的事自己查完再說話，禁止叫用戶「試試看」代勞驗證 | Debug |
 | L021 | Bug 流程：蒐集線索→列原因→工具逐一排除→確定根因→一次修復→自驗→才告知 | Debug |
