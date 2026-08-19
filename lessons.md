@@ -13,7 +13,7 @@
 
 | # | 規則 | 觸發情境 |
 |---|------|---------|
-| L016 | 說「X 不能用」前必須先 `which X` 確認，不要用產品名猜指令名（2026-08-17 更新：Antigravity 的指令是 `agy` 不是 `antigravity`，猜錯過一次）。已知可用（2026-08-17 實測）：`codex`（Codex CLI）、`cursor-agent`（Cursor CLI）、`kimi`（Kimi CLI）、`agy`（Antigravity CLI，`--dangerously-skip-permissions` 略過權限提示，首次啟動要過一個「信任資料夾」互動選單，send 空字串+Enter 確認預設選項即可）。舊版「已停用 copilot/gemini/cursor/kimi」的說法已過期，別再引用。 | 工具可用性 |
+| L016 | 說「X 不能用」前先 `which X` 確認，不要用產品名猜指令名（Antigravity 指令是 `agy` 不是 `antigravity`）。可用 CLI 清單/細節 → `~/.claude/reference/lessons-postmortems.md#L016` | 工具可用性 |
 | L018 | 遇阻靜默試 B/C/D，全部失敗才回報，禁止中途打斷用戶 | 工具失敗 |
 | L020 | 不確定的事自己查完再說話，禁止叫用戶「試試看」代勞驗證 | Debug |
 | L021 | Bug 流程：蒐集線索→列原因→工具逐一排除→確定根因→一次修復→自驗→才告知 | Debug |
@@ -36,9 +36,9 @@
 | L092 | **寫作 Prompt 自動套用，不等 Fish 提醒（2026-06-29）** 產出標題/金句/副標題/收尾/TA分析時，MUST 自動讀對應 Prompt 檔並套用框架，禁止等 Fish 丟提示詞才做。違反=Fish必須重複提醒=白工。起因：每次構思金句都要Fish提醒才用句式替換框架。 | 任何寫作產出前 |
 | L093 | **討論中一題一題等確認才走下一步（2026-06-29）** 任何創作流程中，每個決策點（標題/金句/結構/收尾）提出後，MUST 等用戶明確說「好」「可以」「就這個」才進下一步。用戶沒說要哪個 → 閉嘴等。禁止：用戶還在思考時自動讀下一個 Prompt、產出候選、或進下一 Phase。違反 = 強迫用戶重新想一遍 = 白工。起因：用戶還沒確認標題，我就跳去讀標題框架產候選。 | 任何討論/創作過程中 |
 | L094 | **禁止使用破折號（——），無例外（2026-06-29）** 此規則已在 `social-post/SKILL.md` 寫作限制中，但反覆被違反（Fish 提醒 3 次以上）。寫作任何正文、標題、副標題、金句時，MUST 在輸出前 grep 自己的草稿確認無 `——`。替代方案：頓號（、）/ 句號（。）/ 換行 / 冒號（：）/ 逗號（，）。violations = 破壞信任，已被升級至 lessons.md 強制層。起因：每次寫 AI 課文章都出現破折號，Fish 已糾正 3+ 次。 | 任何寫作產出前（尤其 social-post） |
-| L096 | **派工外部 CLI 一律用 orca-cli 開真正互動 terminal session，禁止背景一次性 headless 呼叫（2026-08-17，重複違反升級；2026-08-18 補漏洞）**。用 `orca terminal create --worktree <path> --command "codex"`（或 kimi/cursor-agent 等）開一個真正的 session，讓工具在裡面用完整對話模式跑，可追問、有多輪記憶。**禁止**：`codex exec "..."`、`kimi -p "..."` 這類背景一次性呼叫冒充派工。**2026-08-18 補漏洞**：`--command` 的值本身也 MUST 是外部 CLI（codex/kimi/cursor-agent/agy），**禁止填 `claude`**——填 `claude` 等於又開一個 Claude Code 在幹活，不是「派工」，是自己分身寫代碼，失去外部工具交叉驗證的意義，且吃自己的 Anthropic 額度而非分散到其他供應商。派工師子代理曾在建立 terminal 時把 `--command` 填成 `claude --dangerously-skip-permissions`，事後才被 Fish 發現。開 terminal 後 MUST 讀一次 preview 確認執行的指令名稱不是 `claude`。此規則已寫在 `~/.claude/rules/routing.md`，但仍被忘記/違反，故升級進本檔強制層，session 開頭必讀。 | 任何「派 Codex/Kimi/Cursor/Antigravity 做 X」情境 |
-| L098 | **orca worktree 派工監督完整 SOP，2026-08-18 一次踩齊全部坑（Fish 連續糾正四次）**。完整流程細節、每個坑的起因見 `~/.claude/rules/routing.md`「orca worktree 監督 SOP」段落，session 開頭必讀。**五條速記**：①先判斷要不要委派給派工師子代理——標準是「要不要脫離 PM context」，只是開 worktree+送任務+等完成+看摘要，PM 自己直接管，委派子代理多一層生命週期不穩定風險（實測過：子代理自己等太久被系統回收，消失）；②**（2026-08-18 修正）**建完 terminal 立刻用 `orca orchestration worker-start --terminal <handle> --worktree "path:<路徑>" --run <run_id>` 收編進 orchestration 監督，不要用 `orca terminal wait --for tui-idle` 判斷完成——`tui-idle` 對啟動短暫停頓、工具呼叫間畫面閃爍會誤判成閒置（實測連續誤判兩次）；改用 `Monitor` 包住 `orca orchestration check --wait --types worker_done,escalation,question --timeout-ms <長> --json 2>&1 | grep --line-buffered -v '"_heartbeat":true'`（心跳行不濾會變成每 15 秒吵一次），不要在 Bash 裡直接同步呼叫，也不要自己寫 sleep+git log 土炮輪詢；③送指令前務必確認 terminal handle 是不是真的接著那個 CLI（`ps`+`lsof -p <pid>` 查 cwd 比對，`terminal show` 讀 preview 確認），送錯地方會被 zsh 當指令執行；④驗收動作只在產生的那一層做一次，逐層只傳壓縮結論（exit code+通過數字、Critical/Warning 數量），不重新執行同一項驗證，不傳原始輸出；⑤超過 timeout 不代表任務失敗，先查底層是否還在動，還在動就重新包一次 Monitor 續等。 | 派工任何多批次/長時間任務、或設計驗收流程時 |
-| L097 | **Fish 說「重做比較快」時，預設信他，不要用「先分析看看」擋下來（2026-08-17）**。起因：startkiter 視覺對齊問題，Fish 質疑「這不是我要的」，我先做漸進修補判斷（截圖比對、改 CSS token），事後讀官方開發文件才發現真正問題是元件庫選錯（Radix UI vs 官方 Base UI，API 不相容）+ CSS 架構整個不同模式——這種規模的落差用「先分析再判斷要不要重做」根本抓不到，因為分析工具本身（截圖比對）解析力不夠，得先做重做才需要的動作（讀源碼/官方文件）才看得出來要重做。**教訓**：使用者對「這東西感覺不對」的直覺，往往是根據他看不到但真實存在的系統性落差；當使用者主動提「重做比較快」，這是強訊號不是隨口一句，除非有具體證據反駁，否則不要用保守漸進判斷去擋，先問清楚「重做的範圍」而不是問「要不要重做」。 | 使用者質疑成果「不是我要的」且主動提「重做比較快」時 |
+| L096 | **派工外部 CLI 一律用 orca-cli 開真正互動 terminal session，禁止背景一次性 headless 呼叫**（`codex exec`/`kimi -p` 冒充派工）。`--command` 禁止填 `claude`——等於自己分身寫代碼，不是外部交叉驗證。開 terminal 後讀一次 preview 確認不是 `claude`。細節/起因 → `~/.claude/reference/lessons-postmortems.md#L096` | 任何「派 Codex/Kimi/Cursor/Antigravity 做 X」情境 |
+| L098 | **orca worktree 派工監督完整 SOP**（一次踩齊全部坑）。動工前必讀 → `~/.claude/reference/orca-worktree-sop.md`。五條速記：①先判斷要不要委派派工師（要不要脫離 PM context）②收編進 orchestration 監督用 `worker-start`，不要用 `terminal wait --for tui-idle`（誤判閒置）③送指令前用 `ps`+`lsof` 確認 handle 真的接對 CLI ④驗收只在產生層做一次，逐層只傳壓縮結論 ⑤超過 timeout 先查底層是否還在動，不代表失敗 | 派工任何多批次/長時間任務、或設計驗收流程時 |
+| L097 | **Fish 說「重做比較快」時，預設信他，不要用「先分析看看」擋下來**——這是強訊號，先問「重做範圍」不要問「要不要重做」。案例 → `~/.claude/reference/lessons-postmortems.md#L097` | 使用者質疑成果「不是我要的」且主動提「重做比較快」時 |
 
 ## 變更歷程
 
@@ -55,3 +55,4 @@
   - L083 / L086 → `lessons-products.md`
 - 2026-06-29: 新增 L092 寫作 Prompt 自動套用、L093 一題一題等確認、L094 禁止破折號（Fish 糾正 3+ 次）
 - 2026-08-17: 新增 L096 派工外部 CLI 禁止背景 headless 呼叫（routing.md 已寫過但重複違反，升級進核心層）
+- 2026-08-19: Token 瘦身。L016/L096/L097/L098 案例全文搬到 `reference/lessons-postmortems.md`，routing.md 的 orca worktree 操作細節搬到 `reference/orca-worktree-sop.md`，兩檔都不用 `@` 引入，動工前才 Read
