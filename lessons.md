@@ -39,6 +39,7 @@
 | L096 | **派工外部 CLI 一律用 orca-cli 開真正互動 terminal session，禁止背景一次性 headless 呼叫**（`codex exec`/`kimi -p` 冒充派工）。`--command` 禁止填 `claude`——等於自己分身寫代碼，不是外部交叉驗證。開 terminal 後讀一次 preview 確認不是 `claude`。細節/起因 → `~/.claude/reference/lessons-postmortems.md#L096` | 任何「派 Codex/Kimi/Cursor/Antigravity 做 X」情境 |
 | L098 | **orca worktree 派工監督完整 SOP**（一次踩齊全部坑）。動工前必讀 → `~/.claude/reference/orca-worktree-sop.md`。五條速記：①先判斷要不要委派派工師（要不要脫離 PM context）②收編進 orchestration 監督用 `worker-start`，不要用 `terminal wait --for tui-idle`（誤判閒置）③送指令前用 `ps`+`lsof` 確認 handle 真的接對 CLI ④驗收只在產生層做一次，逐層只傳壓縮結論 ⑤超過 timeout 先查底層是否還在動，不代表失敗 | 派工任何多批次/長時間任務、或設計驗收流程時 |
 | L097 | **Fish 說「重做比較快」時，預設信他，不要用「先分析看看」擋下來**——這是強訊號，先問「重做範圍」不要問「要不要重做」。案例 → `~/.claude/reference/lessons-postmortems.md#L097` | 使用者質疑成果「不是我要的」且主動提「重做比較快」時 |
+| L099 | **mirasim 環境（`ANTHROPIC_AUTH_TOKEN` 認證）原生 Artifact 工具發布會失敗**（報 `Artifacts need a claude.ai login`）。改用 `orca artifacts share <file.html> --json`（需 `orca status --json` 確認 runtime 在跑），成功會回傳 `shareUrl`（`https://share.onorca.dev/a/<slug>`，預設 30 天到期）；發完用 `curl -o /dev/null -w "%{http_code}"` 驗證 200 才算完成。只支援 `.html`/`.md`；相對路徑的圖片/CSS 不會被上傳，要自包在單一 HTML 檔。更新用 `orca artifacts update`，下架用 `orca artifacts unshare`。 | 在 mirasim/orca 環境下要發布網頁圖解、報告類 Artifact 時 |
 
 ## 變更歷程
 
@@ -56,3 +57,4 @@
 - 2026-06-29: 新增 L092 寫作 Prompt 自動套用、L093 一題一題等確認、L094 禁止破折號（Fish 糾正 3+ 次）
 - 2026-08-17: 新增 L096 派工外部 CLI 禁止背景 headless 呼叫（routing.md 已寫過但重複違反，升級進核心層）
 - 2026-08-19: Token 瘦身。L016/L096/L097/L098 案例全文搬到 `reference/lessons-postmortems.md`，routing.md 的 orca worktree 操作細節搬到 `reference/orca-worktree-sop.md`，兩檔都不用 `@` 引入，動工前才 Read
+- 2026-08-21: 新增 L099 mirasim 環境原生 Artifact 工具會因認證方式失敗，改用 `orca artifacts share`，已實測成功（curl 200 驗證）
