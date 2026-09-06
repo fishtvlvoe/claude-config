@@ -40,6 +40,7 @@
 | L098 | **orca worktree 派工監督完整 SOP**（一次踩齊全部坑）。動工前必讀 → `~/.claude/reference/orca-worktree-sop.md`。五條速記：①先判斷要不要委派派工師（要不要脫離 PM context）②收編進 orchestration 監督用 `worker-start`，不要用 `terminal wait --for tui-idle`（誤判閒置）③送指令前用 `ps`+`lsof` 確認 handle 真的接對 CLI ④驗收只在產生層做一次，逐層只傳壓縮結論 ⑤超過 timeout 先查底層是否還在動，不代表失敗 | 派工任何多批次/長時間任務、或設計驗收流程時 |
 | L097 | **Fish 說「重做比較快」時，預設信他，不要用「先分析看看」擋下來**——這是強訊號，先問「重做範圍」不要問「要不要重做」。案例 → `~/.claude/reference/lessons-postmortems.md#L097` | 使用者質疑成果「不是我要的」且主動提「重做比較快」時 |
 | L099 | **mirasim 環境（`ANTHROPIC_AUTH_TOKEN` 認證）原生 Artifact 工具發布會失敗**（報 `Artifacts need a claude.ai login`）。改用 `orca artifacts share <file.html> --json`（需 `orca status --json` 確認 runtime 在跑），成功會回傳 `shareUrl`（`https://share.onorca.dev/a/<slug>`，預設 30 天到期）；發完用 `curl -o /dev/null -w "%{http_code}"` 驗證 200 才算完成。只支援 `.html`/`.md`；相對路徑的圖片/CSS 不會被上傳，要自包在單一 HTML 檔。更新用 `orca artifacts update`，下架用 `orca artifacts unshare`。 | 在 mirasim/orca 環境下要發布網頁圖解、報告類 Artifact 時 |
+| L100 | **全程用繁體中文回話，不可切英文**（全域規則本來就寫「繁體中文」，但曾在對話中途混入英文回覆）。Fish 明講「看英文會看不懂」。任何情境（含 mirasim/orca session）一律用 zh-TW 回話，違反 = Fish 要重講一次 = 白工。 | 任何回覆前 |
 
 ## 變更歷程
 
