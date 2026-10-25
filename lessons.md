@@ -48,6 +48,7 @@
 
 | L105 | **`.env` 的 Token 註解有過期日，用前先算日期；401 就自己用 ego-browser 重簽並寫回 `.env`，不叫 Fish 做**。細節 → `reference/lessons-postmortems.md#L105` | `.env` Token 回 401/403 |
 | L106 | **小任務直接自己做完，不走完整流程（2026-10-25 Fish 定）**：個人工具、本機小程式、單一專案內的小改動（例：sys-guard 儀表板升級），PM 直接自己寫、自己測，做完請 Fish 人工驗收即可。不派 Codex、不寫 Spectra SR、不等 SPEC 批准、不做四關驗收。仍要做：動手前一句話講要做什麼、做完附實跑證據。只有涉及金流、登入、正式資料、多人產品的才走完整流程。 | 判斷要不要開 SR／派工前 |
+| L107 | **PM 派子代理不准用跟自己一樣的模型（2026-10-25 Fish 定）**：主對話是 PM（Opus），派 Agent 子代理時一律指定比較輕的模型（預設 Haiku，必要時 Sonnet），禁止用 `subagent_type: fork` 或不指定模型（兩者都會沿用 PM 的 Opus）。PM 負責寫任務單、讀 diff、重跑測試驗收；碰到密碼、金流、登入的部分 PM 驗收要更嚴。 | 每次要派 Agent 子代理前 |
 
 ## 變更歷程
 
@@ -67,3 +68,4 @@
 - 2026-08-19: Token 瘦身。L016/L096/L097/L098 案例全文搬到 `reference/lessons-postmortems.md`，routing.md 的 orca worktree 操作細節搬到 `reference/orca-worktree-sop.md`，兩檔都不用 `@` 引入，動工前才 Read
 - 2026-08-21: 新增 L099 mirasim 環境原生 Artifact 工具會因認證方式失敗，改用 `orca artifacts share`，已實測成功（curl 200 驗證）
 - 2026-10-25: 新增 L106 小任務直接做、人工驗收，不走完整流程
+- 2026-10-25: 新增 L107 PM 派子代理不准用跟自己一樣的模型
