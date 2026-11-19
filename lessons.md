@@ -49,6 +49,16 @@
 | L105 | **`.env` 的 Token 註解有過期日，用前先算日期；401 就自己用 ego-browser 重簽並寫回 `.env`，不叫 Fish 做**。細節 → `reference/lessons-postmortems.md#L105` | `.env` Token 回 401/403 |
 | L106 | **小任務直接自己做完，不走完整流程（2026-10-25 Fish 定）**：個人工具、本機小程式、單一專案內的小改動（例：sys-guard 儀表板升級），PM 直接自己寫、自己測，做完請 Fish 人工驗收即可。不派 Codex、不寫 Spectra SR、不等 SPEC 批准、不做四關驗收。仍要做：動手前一句話講要做什麼、做完附實跑證據。只有涉及金流、登入、正式資料、多人產品的才走完整流程。 | 判斷要不要開 SR／派工前 |
 | L107 | **PM 派子代理不准用跟自己一樣的模型（2026-10-25 Fish 定）**：主對話是 PM（Opus），派 Agent 子代理時一律指定比較輕的模型（預設 Haiku，必要時 Sonnet），禁止用 `subagent_type: fork` 或不指定模型（兩者都會沿用 PM 的 Opus）。PM 負責寫任務單、讀 diff、重跑測試驗收；碰到密碼、金流、登入的部分 PM 驗收要更嚴。 | 每次要派 Agent 子代理前 |
+| L108 | **改 magpie 設定檔必須先停服務（2026-11-19 卡關 3 小時的元凶）**：magpie serve 執行中會自己重寫 `providers.json`（切帳號、群組異動都會）。用程式改它一定要：先 `systemctl --user stop magpie`（Mac 是 `launchctl bootout`）→ 改檔 → 啟動 → 才切帳號 → 最後驗證檔案非空、內容正確。撞車後果：檔案被寫成空白 → magpie 拿 20 分鐘前的備份頂上 → 修改被**靜默回滾**，外觀完全看不出來。 | 任何對 providers.json / groups 的修改 |
+| L109 | **「400 You're out of extra usage」同一句話、四種病因**：① 帳號 Claude Code 5h 窗真滿（claude.ai「使用量」頁顯示的是聊天用量，**不含** Claude Code；要看 Claude Code 用量只能讀 `~/.claude.json` 的 cachedUsageUtilization 或 magpie 帳號卡）② extra usage 開關開著 + US$0（會亂擋，建議關掉，要開就買額度）③ 群組成員不存在（如 agy-cli 在 iMac 沒註冊卻排第一棒）④ 群組成員額度獨立耗盡（agy-cli=Antigravity 個人額度，2026-11-19 用盡；它的 429 會自動跳棒、不會出現在錯誤訊息裡，要用 magpie 網頁的實測按鈕逐棒測才看得到）⑤ 模型目錄沒這個 id。排查順序固定：直接 curl 打「provider→群組→帳號」三層定位＋magpie 網頁逐棒實測，不要猜、不要反覆切換帳號。 | 看到這句錯誤時 |
+| L110 | **兩台 magpie 是兩套獨立登入，別被狀態列騙**：本機 magpie 登 fishandy、iMac magpie 登 fish@fishot（2026-11-19 起改 fishandy）。oc 走 127.0.0.1:3425 SSH tunnel 到 **iMac** 服務；oc 狀態列顯示的是**本機**帳號狀態，與實際服務的帳號無關。排查第一步永遠是確認「請求實際落在哪台、那台登入哪個帳號」（`ssh fishimac '~/.local/bin/magpie accounts claude'`）。 | 任何跨機器通道問題 |
+| L111 | **opencode.json 有幽靈舊區塊，改預設模型會踩**：檔案開頭 `"providers"` 之外，約第 119 行有舊版 `"provider"`（單數）區塊——**後者才是有效的**，且含靜態 models 清單。規則：magpie 群組在 oc 裡必須叫 `group/<id>`（沒前綴會 fallback 到清單第一個＝Claude Opus 最貴）；新群組要**同時**加進新舊兩區塊。改完設定要 `pkill -f "opencode serve --service"` 讓背景服務重生＋TUI 重開（服務會快取設定與模型目錄）。oc 會記住每個專案上次用的模型；Tab 在 Orca 包裝下可能無反應，預設模型務必在設定檔層搞定。 | 改 oc 預設模型 / 新增 magpie 群組 |
+| L112 | **通道探測用小火，別拿 opus 當 ping**：驗證通路用 haiku 或 deepseek、max_tokens 2、一兩句話就夠。2026-11-19 一晚打了十幾發 opus 探針，把 fishandy 的 5h 窗從 0% 燒到 5%+，是額度快速消耗的主因之一。 | 做任何通道驗證前 |
+| L113 | **換電腦無痛重建 magpie/oc 環境清單（2026-11-19 定）**：① SSH：`~/.ssh/config` 加 `fishimac`（192.168.1.143）＋金鑰；② LaunchAgents 放 `com.fishtv.imac-magpie-tunnel.plist`（本地 3425 → iMac 3425）——**伺服器端（群組、帳號、relay）全部在 iMac，不用搬**；③ 安裝 opencode，放 `~/.config/opencode/opencode.json`（記得含舊 `"provider"` 區塊，apiKey 用 `"magpie"`）；④ 本機 magpie app（選配，狀態列用），Claude 帳號 `magpie accounts add claude` 登入；⑤ 驗證三連：`curl 127.0.0.1:3425/v1/models` 回 100+ 筆、`curl` 打 `free-entry` 回 200、開 oc 看模型清單有「訂閱·/池·/免費→池→訂閱」標籤。已知地雷全在 L108–L112。 | 新機器/重灌/搬環境 |
+| L114 | **多層系統故障 SOP：先凍結、再畫地圖、才動刀（2026-11-19 五小時卡關的總教訓）**：同一句錯誤訊息可能是 N 層各自生病。第一步**凍結**（停止一切設定修改，避免製造新變數）；第二步**畫地圖**（讀 server 端 journalctl＋用 web UI 實測按鈕把每一棒點一遍＋把「使用者說的現象」當待驗證事實逐條查，不要駁回）；第三步**一次只改一處、改完驗證、再動下一處**。2026-11-19 的失敗模式：邊猜邊改、改檔撞車被靜默回滾、把快取資料當現況，三件事疊加把 30 分鐘的活幹成 5 小時。 | 任何跨層（client→gateway→account）故障 |
+| L115 | **Claude Code 本地快取死鎖（2026-11-19 最後一層）**：`~/.claude.json` 的 `cachedExtraUsageDisabledReason`/`cachedUsageUtilization` 是本地閘門——狀態舊了會讓 CLI **在本地直接擋 400**，永遠打不到真 API、快取永不更新（死鎖）。判別特徵：**curl 打 API 通、但 magpie  spawning 的 Claude Code（oc 的請求）400**。處理：備份後刪這兩個 key＋`magpie accounts refresh`，再實測 `claude -p "ok"` 驗證。 | curl 通但 oc 400 時 |
+| L116 | **客製腳本裡寫死的型號名，平台改名後靜默過期（2026-11-19）**：magpie 每日自動更新只升級軟體本身＋即時抓模型目錄，**不會改你腳本裡寫死的 model 字串**。平台把 `gpt-5.6-luna` 改名 `gpt-6-luna` 後，imac-gateway-heal.py、mirasim-magpie-refresh.sh、codex-term*.sh 全部變每 N 分鐘一次的 404 噪音。排查「莫名週期性 404」時先 grep 自訂腳本（~/.claude/scripts、~/.local/bin）的型號名對照 live 目錄。 | 看到週期性 404/模型不存在，或平台公告改名時 |
+| L117 | **magpie 的 Claude 訂閱有兩條服務路徑，互動模式會無聲壞掉（2026-11-19 終於破案）**：oc 這類 client 的 Claude 請求由 magpie spawning「互動模式 Claude Code」服務；這條路壞掉時會原樣把 400 丟給 client、**不會換帳號/備援**，而 curl／`claude -p` 走的直達路徑卻正常——於是出現「curl 全通、oc 必掛」。解法在原始碼 `internal/settings/settings.go`：`claudePrintMode: true`（改走可靠的 `claude -p`；代價：計費窗約 2 倍消耗）＋ `claudeNoExtraUsage: true`（額度滿時不再送進 extra-usage 的 400 閘門，自動改走其他帳號）。兩台 magpie 的 settings.json 已同步設定。 | curl 通但 agent client（oc）掛時，查 magpie 設定 |
 
 ## 變更歷程
 
@@ -69,3 +79,11 @@
 - 2026-08-21: 新增 L099 mirasim 環境原生 Artifact 工具會因認證方式失敗，改用 `orca artifacts share`，已實測成功（curl 200 驗證）
 - 2026-10-25: 新增 L106 小任務直接做、人工驗收，不走完整流程
 - 2026-10-25: 新增 L107 PM 派子代理不准用跟自己一樣的模型
+- 2026-11-19: 新增 L108 改 magpie 設定先停服務（檔案撞車靜默回滾元凶）、L109「out of extra usage」四句同話四病因、L110 兩台 magpie 兩套登入別信狀態列、L111 oc 幽靈舊 provider 區塊與 group/ 前綴、L112 探測用小火、L113 換機重建清單（今天卡關 3 小時完整記錄）
+- 2026-11-19: 新增 L114 多層系統故障 SOP（先凍結、再畫地圖、才動刀）——五小時卡關的總教訓
+
+- 2026-11-19: 新增 L115 Claude Code 本地快取死鎖（curl 通 oc 400 的元兇）
+
+- 2026-11-19: 新增 L116 客製腳本寫死型號名會隨平台改名靜默過期
+
+- 2026-11-19: 新增 L117 magpie Claude 互動模式無聲壞掉（claudePrintMode/claudeNoExtraUsage 解法）——今天最後一層
