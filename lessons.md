@@ -59,6 +59,9 @@
 | L115 | **Claude Code 本地快取死鎖（2026-11-19 最後一層）**：`~/.claude.json` 的 `cachedExtraUsageDisabledReason`/`cachedUsageUtilization` 是本地閘門——狀態舊了會讓 CLI **在本地直接擋 400**，永遠打不到真 API、快取永不更新（死鎖）。判別特徵：**curl 打 API 通、但 magpie  spawning 的 Claude Code（oc 的請求）400**。處理：備份後刪這兩個 key＋`magpie accounts refresh`，再實測 `claude -p "ok"` 驗證。 | curl 通但 oc 400 時 |
 | L116 | **客製腳本裡寫死的型號名，平台改名後靜默過期（2026-11-19）**：magpie 每日自動更新只升級軟體本身＋即時抓模型目錄，**不會改你腳本裡寫死的 model 字串**。平台把 `gpt-5.6-luna` 改名 `gpt-6-luna` 後，imac-gateway-heal.py、mirasim-magpie-refresh.sh、codex-term*.sh 全部變每 N 分鐘一次的 404 噪音。排查「莫名週期性 404」時先 grep 自訂腳本（~/.claude/scripts、~/.local/bin）的型號名對照 live 目錄。 | 看到週期性 404/模型不存在，或平台公告改名時 |
 | L117 | **magpie 的 Claude 訂閱有兩條服務路徑，互動模式會無聲壞掉（2026-11-19 終於破案）**：oc 這類 client 的 Claude 請求由 magpie spawning「互動模式 Claude Code」服務；這條路壞掉時會原樣把 400 丟給 client、**不會換帳號/備援**，而 curl／`claude -p` 走的直達路徑卻正常——於是出現「curl 全通、oc 必掛」。解法在原始碼 `internal/settings/settings.go`：`claudePrintMode: true`（改走可靠的 `claude -p`；代價：計費窗約 2 倍消耗）＋ `claudeNoExtraUsage: true`（額度滿時不再送進 extra-usage 的 400 閘門，自動改走其他帳號）。兩台 magpie 的 settings.json 已同步設定。 | curl 通但 agent client（oc）掛時，查 magpie 設定 |
+| L118 | **ssh 遠端指令包單引號後，內層再有單引號會讓巢狀失效（2026-11-20）**：`ssh host '...p='$HOME/...'...'` 內層 `'` 會提前關閉外層引號，`$HOME` 被**本地**展開成 `/Users/fishtv/...`、遠端 python 單行毀損靜默失敗，但後面 `;` 接的 `systemctl start` 照跑 → 誤報成功。看門狗因此以為 iMac 已關 print 模式，其實從未生效（白付 2 倍額度一整晚）。修法：ssh 改用 list-form `subprocess.run([...,"fishimac",cmd])` 不經本地 shell；複雜腳本用 base64 帶過去。 | 遠端設定「改了卻沒變」、ssh 指令含巢狀引號時 |
+| L119 | **`pkill -f` 的 pattern 會匹配到自己這條遠端命令列把自己殺掉**（exit 255，ssh 連線被砍）：遠端 shell 的 argv 裡含 pattern 字串。用 `[m]agpie serve` 括號技巧（regex 仍匹配目標，但自己的命令列是字面 `[m]agpie` 不會自配）。 | 遠端 pkill/pgrep -f 時 |
+| L120 | **遠端改設定的成功判準是「讀回檔案實際值」，不是命令 exit code**（2026-11-20）：magpie `systemctl stop` 後行程可能 20 秒還不死，且 daemon 會把記憶體狀態寫回 settings.json（23:33 clobber）。流程：stop → 輪詢等到行程真的死 → 必要時 SIGKILL → 改 → 讀回驗證 → start → **啟動後再讀回驗證**，兩次都對才算成功。 | 任何「改遠端 daemon 設定檔」的操作 |
 
 ## 變更歷程
 
@@ -87,3 +90,4 @@
 - 2026-11-19: 新增 L116 客製腳本寫死型號名會隨平台改名靜默過期
 
 - 2026-11-19: 新增 L117 magpie Claude 互動模式無聲壞掉（claudePrintMode/claudeNoExtraUsage 解法）——今天最後一層
+- 2026-11-20: 新增 L118 ssh 單引號巢狀讓 $HOME 本地展開（看門狗誤報 iMac 已切 1 倍的元凶）、L119 pkill -f 自殺、L120 遠端改設定以讀回值為準（stop 後行程不死＋daemon 回寫 clobber）
